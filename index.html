@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101116">
+    <link rel="icon" href="data:,">
+    <title>YouTube ×12 — Multi Player</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #101116;
+        color: #f5f5f7;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-width: 320px;
+        min-height: 100vh;
+        background:
+          radial-gradient(ellipse at 50% -30%, rgb(91 40 56 / 35%), transparent 58%),
+          #101116;
+      }
+
+      .shell { width: min(1500px, 100% - 40px); margin: 0 auto; padding: 48px 0 36px; }
+      .topline { display: flex; align-items: center; gap: 10px; color: #aaaab4; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+      .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff4058; box-shadow: 0 0 14px #ff4058; }
+      h1 { margin: 18px 0 10px; font-size: clamp(32px, 5vw, 56px); line-height: 1.03; letter-spacing: -.055em; }
+      h1 span { color: #ff4d64; }
+      .intro { max-width: 650px; margin: 0; color: #aaaab4; line-height: 1.6; }
+
+      .control-panel {
+        margin: 30px 0 20px;
+        padding: 16px;
+        border: 1px solid #30313b;
+        border-radius: 16px;
+        background: rgb(25 26 33 / 90%);
+        box-shadow: 0 18px 50px rgb(0 0 0 / 20%);
+      }
+      .field-label { display: block; margin: 0 0 9px 2px; color: #d7d7de; font-size: 13px; font-weight: 650; }
+      .form-row { display: flex; gap: 10px; }
+      input {
+        min-width: 0;
+        flex: 1;
+        height: 48px;
+        padding: 0 14px;
+        border: 1px solid #3a3b46;
+        border-radius: 10px;
+        outline: none;
+        background: #111218;
+        color: #f5f5f7;
+        font: inherit;
+      }
+      input::placeholder { color: #747580; }
+      input:focus { border-color: #ff5368; box-shadow: 0 0 0 3px rgb(255 77 100 / 14%); }
+      button {
+        min-height: 46px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 10px;
+        color: white;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: filter .15s ease, transform .15s ease;
+      }
+      button:hover { filter: brightness(1.1); }
+      button:active { transform: translateY(1px); }
+      button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+      .play-button { background: #f13d55; }
+      .stop-button { border: 1px solid #3a3b46; background: #252630; }
+      .status { min-height: 20px; margin: 10px 2px 0; color: #aaaab4; font-size: 13px; }
+      .status.error { color: #ff7889; }
+
+      .grid-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 25px 2px 12px; }
+      h2 { margin: 0; font-size: 15px; font-weight: 700; }
+      .grid-heading span { color: #858691; font-size: 12px; }
+      .video-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .tile { overflow: hidden; border: 1px solid #2d2e37; border-radius: 12px; background: #191a21; }
+      .video-frame { position: relative; aspect-ratio: 16 / 9; background: #0c0d11; }
+      .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+      .placeholder {
+        display: grid;
+        height: 100%;
+        place-items: center;
+        color: #747580;
+      }
+      .placeholder svg { width: 34px; height: 34px; opacity: .7; }
+      .tile-caption { padding: 8px 10px; color: #aaaab4; font-size: 11px; }
+      .footnote { margin: 18px 2px 0; color: #777984; font-size: 12px; line-height: 1.55; }
+
+      @media (max-width: 1050px) { .video-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      @media (max-width: 720px) {
+        .shell { width: min(100% - 28px, 600px); padding-top: 30px; }
+        .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+        .control-panel { padding: 12px; }
+        .form-row { flex-wrap: wrap; }
+        input { flex-basis: 100%; }
+        .form-row button { flex: 1; padding-inline: 12px; }
+      }
+      @media (max-width: 370px) {
+        .video-grid { grid-template-columns: 1fr; }
+        .grid-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <div class="topline"><span class="live-dot" aria-hidden="true"></span> Multi Player</div>
+      <h1>Satu link.<br><span>12 layar.</span></h1>
+      <p class="intro">Masukkan satu link YouTube untuk menampilkan video yang sama di 12 panel sekaligus.</p>
+
+      <form class="control-panel" id="player-form">
+        <label class="field-label" for="video-url">Link video YouTube</label>
+        <div class="form-row">
+          <input id="video-url" name="video-url" type="text" inputmode="url" autocomplete="url" placeholder="https://www.youtube.com/watch?v=..." aria-describedby="status">
+          <button class="play-button" type="submit">▶&nbsp; Putar 12 video</button>
+          <button class="stop-button" id="stop-button" type="button">Berhenti</button>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite">Video akan dimulai tanpa suara agar autoplay diizinkan browser.</p>
+      </form>
+
+      <div class="grid-heading">
+        <h2>12 pemutar</h2>
+        <span>Video yang sama · autoplay tanpa suara</span>
+      </div>
+      <section class="video-grid" id="video-grid" aria-label="12 pemutar video YouTube"></section>
+      <p class="footnote">Setiap panel adalah pemutar YouTube terpisah. Pemutaran audio, autoplay, dan keserempakan dapat dibatasi oleh browser atau YouTube. Jika muncul <strong>Error 153</strong>, buka halaman ini dari alamat HTTP/HTTPS di browser, bukan preview editor atau file lokal—YouTube memerlukan identitas halaman (Referer).</p>
+    </main>
+
+    <script>
+      const form = document.querySelector("#player-form");
+      const input = document.querySelector("#video-url");
+      const grid = document.querySelector("#video-grid");
+      const status = document.querySelector("#status");
+      const stopButton = document.querySelector("#stop-button");
+      const playIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8c0-.8.9-1.3 1.6-.9l9.1 5.2a1 1 0 0 1 0 1.8l-9.1 5.2a1.05 1.05 0 0 1-1.6-.9z"/></svg>';
+
+      function getVideoId(value) {
+        const trimmed = value.trim();
+        if (/^[\w-]{11}$/.test(trimmed)) return trimmed;
+
+        let url;
+        try {
+          url = new URL(trimmed);
+        } catch {
+          return null;
+        }
+
+        const host = url.hostname.toLowerCase().replace(/^www\./, "");
+        if (host === "youtu.be") return url.pathname.split("/").filter(Boolean)[0] || null;
+        if (host !== "youtube.com" && host !== "m.youtube.com" && host !== "music.youtube.com") return null;
+
+        const segments = url.pathname.split("/").filter(Boolean);
+        if (url.pathname === "/watch") return url.searchParams.get("v");
+        if (["embed", "shorts", "live", "v"].includes(segments[0])) return segments[1] || null;
+        return null;
+      }
+
+      function showStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle("error", isError);
+      }
+
+      const hasWebOrigin = window.location.protocol === "http:" || window.location.protocol === "https:";
+
+      function createTile(index, videoId) {
+        const tile = document.createElement("article");
+        tile.className = "tile";
+
+        const frame = document.createElement("div");
+        frame.className = "video-frame";
+        const iframe = document.createElement("iframe");
+        iframe.title = `Pemutar video ${index + 1}`;
+        iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&mute=1&playsinline=1&rel=0`;
+        iframe.allow = "autoplay; encrypted-media; picture-in-picture; web-share";
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+        frame.append(iframe);
+
+        const caption = document.createElement("div");
+        caption.className = "tile-caption";
+        caption.textContent = `Pemutar ${String(index + 1).padStart(2, "0")}`;
+        tile.append(frame, caption);
+        return tile;
+      }
+
+      function stopPlayers() {
+        grid.replaceChildren();
+        for (let index = 0; index < 12; index += 1) {
+          const tile = document.createElement("article");
+          tile.className = "tile";
+          const frame = document.createElement("div");
+          frame.className = "video-frame";
+          const placeholder = document.createElement("div");
+          placeholder.className = "placeholder";
+          placeholder.innerHTML = playIcon;
+          frame.append(placeholder);
+          const caption = document.createElement("div");
+          caption.className = "tile-caption";
+          caption.textContent = `Pemutar ${String(index + 1).padStart(2, "0")}`;
+          tile.append(frame, caption);
+          grid.append(tile);
+        }
+        showStatus("Semua pemutar dihentikan.");
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!hasWebOrigin) {
+          showStatus("YouTube tidak dapat diputar dari preview editor atau file lokal. Buka aplikasi melalui alamat HTTP/HTTPS di browser.", true);
+          return;
+        }
+
+        const videoId = getVideoId(input.value);
+        if (!videoId || !/^[\w-]{11}$/.test(videoId)) {
+          showStatus("Link tidak valid. Masukkan URL video YouTube yang benar.", true);
+          input.focus();
+          return;
+        }
+
+        grid.replaceChildren(...Array.from({ length: 12 }, (_, index) => createTile(index, videoId)));
+        showStatus("Memuat 12 pemutar. Video dimulai tanpa suara; aktifkan suara dari kontrol panel bila diperlukan.");
+      });
+
+      stopButton.addEventListener("click", stopPlayers);
+      stopPlayers();
+      if (!hasWebOrigin) {
+        showStatus("Preview editor/file lokal dapat menyebabkan Error 153. Buka aplikasi melalui alamat HTTP/HTTPS di browser.", true);
+      }
+    </script>
+  </body>
+</html>
